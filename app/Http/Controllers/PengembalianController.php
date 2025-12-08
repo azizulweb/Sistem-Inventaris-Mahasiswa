@@ -18,32 +18,69 @@ class PengembalianController extends Controller
     public function indexAdmin()
     {
         $pengembalians = Pengembalian::with('peminjaman.user', 'peminjaman.barang')
-            ->orderByDesc('created_at')
-            ->get();
+            ->oldest()
+            ->paginate(10);
+
 
         return view('main.admin.pengembalian.index', compact('pengembalians'));
     }
 
-    public function konfirmasi($id)
+    public function konfirmasi(Request $request, $id)
     {
-        $pengembalian = Pengembalian::with('peminjaman.barang.barangDetails', 'peminjaman.user')->findOrFail($id);
+        // Ambil data pengembalian beserta relasinya
+        $pengembalian = Pengembalian::with('peminjaman.barang.barangDetails', 'peminjaman.user')
+            ->findOrFail($id);
 
-        // Update status pengembalian menjadi 'approved'
-        $pengembalian->update(['status' => 'approved']);
+        // Validasi input (denda tidak wajib diisi, karena akan dihitung otomatis jika terlambat)
+        $request->validate([
+            'kondisi_barang' => 'required|in:aman,rusak,hilang',
+            'denda'          => 'nullable|numeric|min:0',
+            'denda_kondisi'  => 'nullable|numeric|min:0',
+            'keterangan'     => 'required|string'
+        ]);
 
-        // Ambil barang detail yang terkait dan ubah statusnya ke 'Tersedia'
-        $barang = $pengembalian->peminjaman->barang;
+        // Hitung denda otomatis jika lewat batas_kembali
+        $dendaOtomatis = 0;
+        if ($pengembalian->peminjaman->batas_kembali && $pengembalian->tanggal_kembali) {
+            $batas = \Carbon\Carbon::parse($pengembalian->peminjaman->batas_kembali);
+            $kembali = \Carbon\Carbon::parse($pengembalian->tanggal_kembali);
 
-        $barangDetails = $barang->barangDetails()
-            ->where('status', 'Dipinjam')
-            ->take($pengembalian->peminjaman->jumlah)
-            ->get();
-
-        foreach ($barangDetails as $detail) {
-            $detail->update(['status' => 'Tersedia']);
+            if ($kembali->gt($batas)) {
+                $selisihHari = $batas->diffInDays($kembali);
+                $tarifPerHari = 5000; // bisa kamu ubah sesuai aturan
+                $dendaOtomatis = $selisihHari * $tarifPerHari;
+            }
         }
 
-        // ✅ Generate surat bukti pengembalian (PDF)
+        // Jika admin isi denda manual, pakai itu. Kalau tidak, pakai denda otomatis
+        $dendaFinal = $request->filled('denda') ? $request->denda : $dendaOtomatis;
+
+        // Update data pengembalian
+        $pengembalian->update([
+            'status'         => 'approved',
+            'kondisi_barang' => $request->kondisi_barang,
+            'denda'          => $dendaFinal,
+            'denda_kondisi'  => $request->denda_kondisi,
+            'keterangan'     => $request->keterangan
+        ]);
+
+        // Jika barang aman → ubah status barang jadi tersedia
+        if ($request->kondisi_barang === 'aman') {
+            $barangDetails = $pengembalian->peminjaman->barang
+                ->barangDetails()
+                ->where('status', 'Dipinjam')
+                ->take($pengembalian->peminjaman->jumlah)
+                ->get();
+
+            foreach ($barangDetails as $detail) {
+                $detail->update(['status' => 'Tersedia']);
+            }
+        }
+
+        // Refresh data supaya field terbaru terbaca di PDF
+        $pengembalian->refresh()->load('peminjaman.barang', 'peminjaman.user');
+
+        // Generate PDF bukti pengembalian
         $pdf = Pdf::loadView('main.pdf.bukti_pengembalian', [
             'pengembalian' => $pengembalian,
         ]);
@@ -52,19 +89,24 @@ class PengembalianController extends Controller
         $path = 'surat/' . $filename;
         $pdf->save(storage_path('app/public/' . $path));
 
-        // Simpan path surat ke kolom surat_bukti
+        // Simpan path surat bukti
         $pengembalian->update(['surat_bukti' => $path]);
 
-        // Kirim notifikasi ke user
+        // Kirim notifikasi ke user🔔
         Notifikasi::create([
             'user_id' => $pengembalian->peminjaman->user_id,
-            'pesan' => 'Pengembalian barang anda telah divalidasi oleh admin.',
-            'link' => route('pengembalian.user.riwayat'),
+            'pesan'   => 'Pengembalian barang anda telah divalidasi oleh admin.',
+            'link'    => route('pengembalian.user.riwayat'),
         ]);
 
-        return redirect()->back()->with('success', 'Pengembalian berhasil divalidasi.');
+        return redirect()->route('pengembalian.index')->with('success', 'Pengembalian berhasil divalidasi.');
     }
 
+    public function formValidasi($id)
+    {
+        $pengembalian = Pengembalian::with('peminjaman.barang', 'peminjaman.user')->findOrFail($id);
+        return view('main.admin.pengembalian.validasi', compact('pengembalian'));
+    }
 
     // ==========================
     //           USER
@@ -87,12 +129,10 @@ class PengembalianController extends Controller
         return view('main.user.pengembalian.index', compact('pengembalian'));
     }
 
-
     // Tampilkan form untuk memilih kode peminjaman
     public function inputKode()
     {
         $userId = Auth::id();
-
         $peminjaman = Peminjaman::where('user_id', $userId)
             ->where('status', 'approved')
             ->doesntHave('pengembalian')
@@ -105,40 +145,43 @@ class PengembalianController extends Controller
     public function kirimPengembalian(Request $request)
     {
         $request->validate([
-            'peminjaman_id' => 'required|exists:peminjamans,id',
+            'peminjaman_id'   => 'required|exists:peminjamans,id',
+            'foto_bukti'      => 'required|image|mimes:jpg,jpeg,png|max:2048',
+            'kondisi_barang'  => 'required|in:aman,rusak,hilang'
         ]);
 
         $peminjaman = Peminjaman::findOrFail($request->peminjaman_id);
 
         if ($peminjaman->pengembalian) {
-            return redirect()->back()->with('error', 'Barang ini sudah diajukan pengembalian.');
+            $msg = 'Barang ini sudah diajukan pengembalian.';
+            return $request->ajax()
+                ? response()->json(['status' => 'error', 'message' => $msg])
+                : redirect()->back()->with('error', $msg);
         }
 
+        $fotoPath = $request->file('foto_bukti')->store('foto_pengembalian', 'public');
+
         $pengembalian = Pengembalian::create([
-            'peminjaman_id' => $peminjaman->id,
+            'peminjaman_id'  => $peminjaman->id,
             'tanggal_kembali' => now(),
-            'status' => 'pending',
+            'status'         => 'pending',
+            'foto_bukti'     => $fotoPath,
+            'kondisi_barang' => $request->kondisi_barang
         ]);
 
-        // ✅ Kirim notifikasi ke semua admin
-        $adminUsers = \App\Models\User::where('role', 'admin')->get(); // Pastikan 'role' adalah kolom role admin
-
+        $adminUsers = \App\Models\User::where('role', 'admin')->get();
         foreach ($adminUsers as $admin) {
             \App\Models\Notifikasi::create([
                 'user_id' => $admin->id,
                 'pesan'   => 'Permintaan pengembalian dari ' . $peminjaman->user->username . ' untuk barang "' . $peminjaman->barang->nama_barang . '"',
-                'link'    => route('pengembalian.index'), // arahkan ke halaman admrin
+                'link'    => route('pengembalian.index'),
             ]);
         }
 
-        // (Opsional) Bisa tetap beri notifikasi ke user sendiri juga jika diperlukan
-        // \App\Models\Notifikasi::create([
-        //     'user_id' => Auth::id(),
-        //     'pesan'   => 'Anda telah mengajukan permintaan pengembalian untuk kode ' . $peminjaman->kode_peminjaman,
-        //     'link'    => route('pengembalian.user.index'),
-        // ]);
-
-        return redirect()->route('pengembalian.user.index')->with('success', 'Permintaan pengembalian berhasil dikirim.');
+        $msg = 'Permintaan pengembalian berhasil dikirim.';
+        return $request->ajax()
+            ? response()->json(['status' => 'success', 'message' => $msg])
+            : redirect()->route('pengembalian.user.index')->with('success', $msg);
     }
 
     // Menampilkan riwayat pengembalian yang disetujui

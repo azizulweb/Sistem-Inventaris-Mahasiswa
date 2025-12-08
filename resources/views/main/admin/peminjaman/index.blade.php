@@ -49,6 +49,7 @@
                                     <th>Nama Barang</th>
                                     <th>Jumlah</th>
                                     <th>Tanggal Pinjam</th>
+                                    <th>Batas Kembali</th>
                                     <th>Status</th>
                                     <th>Aksi</th>
                                 </tr>
@@ -69,6 +70,7 @@
                                         <td>{{ $item->barang->nama_barang }}</td>
                                         <td>{{ $item->jumlah }}</td>
                                         <td>{{ $item->tanggal_pinjam }}</td>
+                                        <td>{{ $item->batas_kembali ?? '-' }}</td>
                                         <td>
                                             <span
                                                 class="badge badge-{{ $item->status == 'approved' ? 'success' : ($item->status == 'pending' ? 'warning' : 'danger') }}">

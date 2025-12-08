@@ -40,7 +40,7 @@
                                 <tr>
                                     <th>No</th>
                                     <th>Foto</th>
-                                    <th>Organisasi</th>
+                                    <th>Nama Organisasi</th>
                                     <th>Username</th>
                                     <th>NPM</th>
                                     <th>Email</th>

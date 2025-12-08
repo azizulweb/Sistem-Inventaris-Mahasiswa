@@ -23,6 +23,7 @@
         <link rel="stylesheet" href="{{ asset('corona/template/assets/css/style.css') }}" />
         <!-- End layout styles -->
         <link rel="shortcut icon" href="{{ asset('corona/template/assets/images/favicon.png') }}" />
+        @stack('styles')
     </head>
 
     <body>

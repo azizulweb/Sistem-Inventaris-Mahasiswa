@@ -10,11 +10,17 @@ class Pengembalian extends Model
         'peminjaman_id',
         'tanggal_kembali',
         'status',
-        'lampiran_surat',
+        'foto_bukti',
+        'kondisi_barang',
+        'kode_pengembalian',
+        'denda',
+        'denda_kondisi',
+        'keterangan',
         'surat_bukti'
     ];
 
-    
+
+
     protected static function booted()
     {
         static::creating(function ($pengembalian) {

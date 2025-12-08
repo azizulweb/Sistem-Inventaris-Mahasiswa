@@ -97,26 +97,27 @@
     </div>
 
     <!-- IDENTITAS -->
-    
+
     <p><strong>Nama Peminjam: </strong>{{ optional($peminjaman->user)->username ?? '-' }}</p>
-    <p><strong>Kode Peminjaman:  </strong>{{ $peminjaman->kode_peminjaman ?? '-' }}</p>
+    <p><strong>Kode Peminjaman: </strong>{{ $peminjaman->kode_peminjaman ?? '-' }}</p>
+    <p><strong>Batas Kembali: </strong>{{ $peminjaman->batas_kembali ?? '-' }}</p> <!-- Tambahan -->
 
     <!-- TABEL BARANG -->
     <table class="table-peminjaman">
         <thead>
             <tr>
-                <th>Barang</th>
-                <th>Jumlah</th>
                 <th>Tanggal Pinjam</th>
+                <th>Nama Barang</th>
+                <th>Jumlah</th>
                 <th>Spesifikasi</th>
             </tr>
         </thead>
         <tbody>
             <tr>
-                <td>{{ ($peminjaman->barang)->nama_barang ?? '-' }}</td>
-                <td>{{ $peminjaman->jumlah ?? '-' }}</td>
                 <td>{{ $peminjaman->tanggal_pinjam ?? '-' }}</td>
-                <td>{{ ($peminjaman->barang)->spesifikasi ?? '-' }}</td>
+                <td>{{ $peminjaman->barang->nama_barang ?? '-' }}</td>
+                <td>{{ $peminjaman->jumlah ?? '-' }}</td>
+                <td>{{ $peminjaman->barang->spesifikasi ?? '-' }}</td>
             </tr>
         </tbody>
     </table>

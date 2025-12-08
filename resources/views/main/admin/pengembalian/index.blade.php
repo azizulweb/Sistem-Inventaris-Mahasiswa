@@ -5,14 +5,12 @@
             font-size: 1.4rem !important;
             font-weight: 600 !important;
             margin-top: 0.5rem !important;
-            color:#333 !important;
+            color: #333 !important;
             /* 🔥 ubah jadi hitam pekat dan pakai !important */
         }
-
         .swal2-popup-custom {
             padding: 1.5rem 1.5rem !important;
         }
-
         .swal2-icon {
             margin-top: 0.5rem !important;
         }
@@ -40,7 +38,7 @@
                         <tbody>
                             @forelse ($pengembalians as $item)
                                 <tr>
-                                    <td>{{ $loop->iteration }}</td>
+                                    <td>{{ $pengembalians->firstItem() + $loop->index }}</td>
                                     <td>{{ $item->kode_pengembalian }}</td>
                                     <td>{{ $item->peminjaman->user->username }}</td>
                                     <td>
@@ -57,14 +55,10 @@
                                     </td>
                                     <td>
                                         @if ($item->status == 'pending')
-                                            <form action="{{ route('pengembalian.konfirmasi', $item->id) }}" method="POST">
-                                                @csrf
-                                                @method('PUT')
-                                                <button type="submit" class="btn btn-primary btn-md">Validasi</button>
-                                            </form>
-                                        @else
-                                            <span class="badge badge-info">Sudah diproses</span>
+                                            <a href="{{ route('pengembalian.formValidasi', $item->id) }}"
+                                                class="btn btn-primary btn-md">Proses</a>
                                         @endif
+                                    </td>
                                     </td>
 
                                 </tr>
@@ -75,6 +69,11 @@
                             @endforelse
                         </tbody>
                     </table>
+
+                    {{-- Pagination --}}
+                    <div class="mt-4 d-flex justify-content-center">
+                        {{ $pengembalians->links('pagination::bootstrap-5') }}
+                    </div>
                 </div>
             </div>
 

@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html>
+
 <head>
     <meta charset="utf-8">
     <title>Laporan Data Barang</title>
@@ -62,7 +63,8 @@
             font-size: 11px;
         }
 
-        th, td {
+        th,
+        td {
             border: 1px solid #000;
             padding: 6px;
             text-align: left;
@@ -90,6 +92,7 @@
         }
     </style>
 </head>
+
 <body>
     {{-- KOP SURAT --}}
     <div class="kop-container">
@@ -107,15 +110,16 @@
 
     <h3 class="judul-laporan">Laporan Data Barang</h3>
 
-    @foreach($organisasis as $org)
+    @foreach ($organisasis as $org)
         <p class="org-title">{{ $org->nama_organisasi }}</p>
-        @if($org->barang->isEmpty())
+        @if ($org->barang->isEmpty())
             <p>Tidak ada data barang.</p>
         @else
             <table>
                 <thead>
                     <tr>
                         <th>Kode Barang</th>
+                        <th>Gambar Barang</th>
                         <th>Nama Barang</th>
                         <th>Spesifikasi</th>
                         <th>Jumlah</th>
@@ -125,16 +129,24 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach($org->barang as $barang)
-                    <tr>
-                        <td>{{ $barang->kode_barang }}</td>
-                        <td>{{ $barang->nama_barang }}</td>
-                        <td>{{ $barang->spesifikasi ?? '-' }}</td>
-                        <td>{{ $barang->quantity }}</td>
-                        <td>{{ $barang->satuan }}</td>
-                        <td>Rp{{ number_format($barang->harga_satuan, 0, ',', '.') }}</td>
-                        <td>Rp{{ number_format($barang->harga_total, 0, ',', '.') }}</td>
-                    </tr>
+                    @foreach ($org->barang as $barang)
+                        <tr>
+                            <td>{{ $barang->kode_barang }}</td>
+                            <td>
+                                @if ($barang->gambar)
+                                    <img src="{{ public_path('storage/' . $barang->gambar) }}" width="80"
+                                        alt="Gambar Barang">
+                                @else
+                                    <span>-</span>
+                                @endif
+                            </td>
+                            <td>{{ $barang->nama_barang }}</td>
+                            <td>{{ $barang->spesifikasi ?? '-' }}</td>
+                            <td>{{ $barang->quantity }}</td>
+                            <td>{{ $barang->satuan }}</td>
+                            <td>Rp{{ number_format($barang->harga_satuan, 0, ',', '.') }}</td>
+                            <td>Rp{{ number_format($barang->harga_total, 0, ',', '.') }}</td>
+                        </tr>
                     @endforeach
                 </tbody>
             </table>
@@ -150,4 +162,5 @@
         </tr>
     </table>
 </body>
+
 </html>

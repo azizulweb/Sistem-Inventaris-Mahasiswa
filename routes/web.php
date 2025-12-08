@@ -29,14 +29,13 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 //Dashboard
 Route::get('/dashboard', [UserController::class, 'dashboard'])->name('dashboard');
 
-// Tandai notifikasi sudah dibaca
+// Tandai notifikasi+ sudah dibaca
 Route::get('/notifikasi/baca/{id}', function ($id) {
     $notif = Notifikasi::find($id);
     if ($notif && $notif->user_id === Auth::id()) {
         $notif->update(['dibaca' => true]);
     }
 });
-
 
 // Route untuk menampilkan surat bukti peminjaman
 Route::get('/peminjaman/surat/{id}', [PeminjamanController::class, 'lihatSurat'])
@@ -79,6 +78,9 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     //index
     Route::get('/admin-pengembalian', [PengembalianController::class, 'indexAdmin'])->name('pengembalian.index');
     Route::put('/pengembalian/konfirmasi/{id}', [PengembalianController::class, 'konfirmasi'])->name('pengembalian.konfirmasi');
+    Route::get('/pengembalian/{id}/validasi', [PengembalianController::class, 'formValidasi'])->name('pengembalian.formValidasi');
+    Route::put('/pengembalian/{id}/validasi', [PengembalianController::class, 'konfirmasi'])->name('pengembalian.konfirmasi');
+
 
     //Pengajuan Barang
     Route::get('/pengajuan-barang', [PengajuanBarangController::class, 'index'])->name('pengajuan_barang.index');

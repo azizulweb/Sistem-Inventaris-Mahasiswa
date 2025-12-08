@@ -8,13 +8,14 @@
                     <table class="table table-striped">
                         <thead>
                             <tr>
-                                <th> No </th>
-                                <th> ID-Barang</th>
-                                <th> Gambar Barang</th>
-                                <th> Nama Barang</th>
-                                <th> Jumlah</th>
-                                <th> Tanggal Pinjam</th>
-                                <th> Status </th>
+                                <th>No</th>
+                                <th>ID-Barang</th>
+                                <th>Gambar Barang</th>
+                                <th>Nama Barang</th>
+                                <th>Jumlah</th>
+                                <th>Tanggal Pinjam</th>
+                                <th>Batas Kembali</th> <!-- Tambahan -->
+                                <th>Status</th>
                                 <th>Surat</th>
                             </tr>
                         </thead>
@@ -29,6 +30,7 @@
                                     <td>{{ $item->barang->nama_barang ?? '-' }}</td>
                                     <td>{{ $item->jumlah }}</td>
                                     <td>{{ $item->tanggal_pinjam }}</td>
+                                    <td>{{ $item->batas_kembali ?? '-' }}</td> <!-- Tambahan -->
                                     <td>
                                         <label class="badge badge-{{ $item->status === 'approved' ? 'success' : 'danger' }}">
                                             {{ ucfirst($item->status) }}
@@ -47,7 +49,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="8" class="text-center">Anggota belum memiliki Riwayat Peminjaman</td>
+                                    <td colspan="9" class="text-center">Anggota belum memiliki Riwayat Peminjaman</td>
                                 </tr>
                             @endforelse
                         </tbody>

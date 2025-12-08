@@ -23,7 +23,8 @@ class Peminjaman extends Model
         'tanggal_pinjam',
         'lampiran',
         'surat_bukti',
-        'status'
+        'status',
+        'batas_kembali'
     ];
 
     public function user()

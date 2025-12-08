@@ -99,24 +99,67 @@
 
     <!-- INFORMASI PENGEMBALIAN -->
     <p><strong>Nama Peminjam:</strong> {{ $pengembalian->peminjaman->user->username }}</p>
-    <p><strong>Kode Peminjaman:</strong> {{ $pengembalian->peminjaman->kode_peminjaman }}</p>
+    <p><strong>Kode Peminjaman:</strong> {{ $pengembalian->kode_pengembalian }}</p>
+    <p><strong>Batas Kembali: </strong>{{ $pengembalian->peminjaman->batas_kembali ?? '-' }}</p> <!-- Tambahan -->
+
 
     <!-- TABEL -->
     <table class="table-pengembalian">
         <thead>
             <tr>
-                <th>Nama Barang</th>
-                <th>Jumlah</th>
                 <th>Tanggal Kembali</th>
+                <th>Nama Barang</th>
                 <th>Spesifikasi</th>
+                <th>Jumlah</th>
+                <th>Kondisi</th>
+                <th>Foto Bukti</th>
+                <th>Keterangan</th>
             </tr>
         </thead>
         <tbody>
             <tr>
-                <td>{{ $pengembalian->peminjaman->barang->nama_barang }}</td>
-                <td>{{ $pengembalian->peminjaman->jumlah }}</td>
                 <td>{{ \Carbon\Carbon::parse($pengembalian->tanggal_kembali)->format('d-m-Y') }}</td>
+                <td>{{ $pengembalian->peminjaman->barang->nama_barang }}</td>
                 <td>{{ $pengembalian->peminjaman->barang->spesifikasi ?? '-' }}</td>
+                <td>{{ $pengembalian->peminjaman->jumlah }}</td>
+                <td>{{ $pengembalian->kondisi_barang ?? '-' }}</td>
+                <td>
+                    @if ($pengembalian->foto_bukti)
+                        <img src="{{ public_path('storage/' . $pengembalian->foto_bukti) }}" alt="Foto Bukti"
+                            width="80">
+                    @else
+                        -
+                    @endif
+                </td>
+                <td>{{ $pengembalian->keterangan ?? '-' }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <table class="table-pengembalian">
+        <tbody>
+            <tr>
+                <th style="text-align: left">Denda Pengembalian</th>
+                <td>
+                    {{ $pengembalian->denda !== null ? 'Rp ' . number_format($pengembalian->denda, 0, ',', '.') : '-' }}
+                </td>
+            </tr>
+            <tr>
+                <th  style="text-align: left">Denda Kondisi</th>
+                <td>
+                    {{ $pengembalian->denda_kondisi !== null
+                        ? 'Rp ' . number_format($pengembalian->denda_kondisi, 0, ',', '.')
+                        : '-' }}
+                </td>
+            </tr>
+            <tr>
+                <th style="text-align: left">Total Denda</th>
+                <td>
+                    @php
+                        $totalDenda = ($pengembalian->denda ?? 0) + ($pengembalian->denda_kondisi ?? 0);
+                    @endphp
+                    {{ $totalDenda > 0 ? 'Rp ' . number_format($totalDenda, 0, ',', '.') : '-' }}
+                </td>
             </tr>
         </tbody>
     </table>

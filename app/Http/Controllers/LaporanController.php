@@ -38,15 +38,13 @@ class LaporanController extends Controller
             ->where('status', 'approved') // ✅ hanya approved
             ->when($startDate && $endDate, function ($query) use ($startDate, $endDate) {
                 $query->whereBetween('tanggal_pinjam', [$startDate, $endDate]);
-            })
-            ->get();
+            })->paginate(10);
 
         $pengembalian = Pengembalian::with('peminjaman.user.organisasi', 'peminjaman.barang')
             ->where('status', 'approved') // ✅ hanya approved
             ->when($startDate && $endDate, function ($query) use ($startDate, $endDate) {
                 $query->whereBetween('tanggal_kembali', [$startDate, $endDate]);
-            })
-            ->get();
+            })->paginate(10);
 
         return view('main.admin.laporan.transaksi', compact('peminjaman', 'pengembalian', 'startDate', 'endDate'));
     }

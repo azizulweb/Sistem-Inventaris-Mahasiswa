@@ -14,6 +14,7 @@
                                 <th>Nama Barang</th>
                                 <th>Jumlah</th>
                                 <th>Tanggal Kembali</th>
+                                <th>Batas Kembali</th> <!-- Tambahan -->
                                 <th>Status</th>
                                 <th>Surat</th>
                             </tr>
@@ -29,6 +30,7 @@
                                     <td>{{ $item->peminjaman->barang->nama_barang }}</td>
                                     <td>{{ $item->peminjaman->jumlah }}</td>
                                     <td>{{ \Carbon\Carbon::parse($item->tanggal_kembali)->format('d-m-Y') }}</td>
+                                    <td>{{ $item->peminjaman->batas_kembali ?? '-' }}</td> <!-- Tambahan -->
                                     <td><span class="badge badge-success">Dikembalikan</span></td>
                                     <td>
                                         @if ($item->surat_bukti)
@@ -37,16 +39,17 @@
                                                 <i class="mdi mdi-file-pdf"></i> Lihat Surat
                                             </a>
                                         @else
-                                            <span class="badge badge-warning">Belum tersedia</span>
+                                            <span>Belum tersedia</span>
                                         @endif
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="8" class="text-center">Belum ada riwayat pengembalian</td>
+                                    <td colspan="9" class="text-center">Belum ada riwayat pengembalian</td>
                                 </tr>
                             @endforelse
                         </tbody>
+
                     </table>
                 </div>
                 <div class="mt-3 d-flex justify-content-center">

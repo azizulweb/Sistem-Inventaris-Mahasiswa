@@ -18,7 +18,7 @@ class DataBarangSeeder extends Seeder
                 'nama_barang' => 'Proyektor',
                 'harga_satuan' => 1500000,
                 'spesifikasi' => 'Proyektor dengan kualitas tinggi',
-                'gambar' => 'gambar_barang/camera.png',
+                'gambar' =>  'gambar_barang/Proyektor.jpg',
                 'organisasi_id' => 1,
                 'quantity' => 2
             ],
@@ -26,7 +26,7 @@ class DataBarangSeeder extends Seeder
                 'nama_barang' => 'Camera',
                 'harga_satuan' => 2000000,
                 'spesifikasi' => ' Camera dengan kualitas tinggi',
-                'gambar' => 'gambar_barang/proyektor.jpeg',
+                'gambar' => 'gambar_barang/camera.png',
                 'organisasi_id' => 1,
                 'quantity' => 2
             ],
@@ -34,7 +34,7 @@ class DataBarangSeeder extends Seeder
                 'nama_barang' => 'Handy Talky',
                 'harga_satuan' => 5000000,
                 'spesifikasi' => 'Handy Talky dengan kualitas tinggi',
-                'gambar' => 'gambar_barang/Laptop.jpeg',
+                'gambar' => 'gambar_barang/HT.jpg',
                 'organisasi_id' => 1,
                 'quantity' => 2
             ],
@@ -42,7 +42,7 @@ class DataBarangSeeder extends Seeder
                 'nama_barang' => 'Laptop',
                 'harga_satuan' => 1500000,
                 'spesifikasi' => ' Lenovo Ryzen SSD 512Gb RAM 4GB',
-                'gambar' => 'gambar_barang/guitar.png',
+                'gambar' => 'gambar_barang/Laptop.jpg',
                 'organisasi_id' => 2,
                 'quantity' => 2
             ],

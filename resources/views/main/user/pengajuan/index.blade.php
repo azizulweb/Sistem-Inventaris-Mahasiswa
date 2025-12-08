@@ -4,7 +4,7 @@
         <div class="card">
             <div class="card-body">
                 <h4 class="mb-3">Data Pengajuan Barang</h4>
-
+                
                 @if (session('success'))
                     <script>
                         Swal.fire({

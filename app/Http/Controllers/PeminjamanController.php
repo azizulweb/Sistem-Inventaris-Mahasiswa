@@ -2,14 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use Carbon\Carbon;
 use App\Models\User;
 use App\Models\DataBarang;
 use App\Models\Notifikasi;
 use App\Models\Peminjaman;
 use App\Models\BarangDetail;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Support\Facades\Auth;
 
 
 class PeminjamanController extends Controller
@@ -17,7 +18,7 @@ class PeminjamanController extends Controller
     // Admin
     public function index()
     {
-        $peminjaman = Peminjaman::first()->paginate(10);
+        $peminjaman = Peminjaman::orderByDesc('created_at')->paginate(10);
         return view('main.admin.peminjaman.index', compact('peminjaman'));
     }
 
@@ -31,7 +32,7 @@ class PeminjamanController extends Controller
     public function updateStatus(Request $request, $id)
     {
         $peminjaman = Peminjaman::findOrFail($id);
-        // Validasi input status
+
         $request->validate([
             'status' => 'required|in:approved,cancelled',
         ]);
@@ -51,26 +52,24 @@ class PeminjamanController extends Controller
 
             $detailDipinjam = $tersediaDetails->take($jumlahDipinjam);
 
-            // Update status tiap item
             foreach ($detailDipinjam as $detail) {
                 $detail->update(['status' => 'Dipinjam']);
             }
 
-            // ✔️ Generate surat bukti peminjaman (PDF)
+            // Generate surat bukti peminjaman (PDF)
             $pdf = Pdf::loadView('main.pdf.bukti_peminjaman', ['peminjaman' => $peminjaman]);
             $filename = 'bukti_peminjaman_' . $peminjaman->kode_peminjaman . '.pdf';
             $pdfPath = 'surat/' . $filename;
             $pdf->save(storage_path('app/public/' . $pdfPath));
 
-
-            // Update status & simpan surat bukti + ID item
+            // Simpan status + barang_detail + surat_bukti + batas_kembali = tanggal_pinjam + 7 hari
             $peminjaman->update([
                 'status' => 'approved',
                 'barang_detail_id' => $detailDipinjam->first()->id,
-                'surat_bukti' => $pdfPath
+                'surat_bukti' => $pdfPath,
+                'batas_kembali' => Carbon::parse($peminjaman->tanggal_pinjam)->addDays(7)->format('Y-m-d'),
             ]);
 
-            // 🔔 Kirim notifikasi ke user
             Notifikasi::create([
                 'user_id' => $peminjaman->user_id,
                 'pesan' => 'Permintaan peminjaman anda telah dikonfirmasi oleh admin',
@@ -81,11 +80,8 @@ class PeminjamanController extends Controller
         }
 
         if ($request->status === 'cancelled') {
-            $peminjaman->update([
-                'status' => 'cancelled'
-            ]);
+            $peminjaman->update(['status' => 'cancelled']);
 
-            // 🔔 Kirim notifikasi ke user
             Notifikasi::create([
                 'user_id' => $peminjaman->user_id,
                 'pesan' => 'Permintaan peminjaman anda telah dibatalkan oleh admin',

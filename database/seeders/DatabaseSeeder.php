@@ -23,7 +23,7 @@ class DatabaseSeeder extends Seeder
             OrganisasiSeeder::class,
             UserSeeder::class,
             DataBarangSeeder::class,
-            PeminjamanSeeder::class,
+            PeminjamanSeeder::class,    
         ]);
     }
 }
